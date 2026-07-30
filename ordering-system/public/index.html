@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夜市地摊火锅点餐系统</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0a0a1a;
+    color: #eee;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  .container {
+    text-align: center;
+    padding: 24px;
+    max-width: 400px;
+    width: 100%;
+  }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  .subtitle { color: #888; font-size: 14px; margin-bottom: 32px; }
+
+  .nav-grid { display: flex; flex-direction: column; gap: 14px; }
+
+  .nav-card {
+    display: block;
+    padding: 20px 24px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #fff;
+    text-align: left;
+    transition: transform .15s;
+  }
+  .nav-card:active { transform: scale(0.97); }
+  .nav-card.customer { background: linear-gradient(135deg, #e94560, #c23152); }
+  .nav-card.boss { background: linear-gradient(135deg, #2d6a4f, #1b4332); }
+  .nav-card.admin { background: linear-gradient(135deg, #3a3a6e, #1a1a3e); }
+
+  .nav-emoji { font-size: 28px; margin-bottom: 6px; }
+  .nav-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .nav-desc { font-size: 13px; opacity: 0.7; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔥 夜市火锅</h1>
+  <p class="subtitle">地摊点餐系统 v1.0</p>
+
+  <div class="nav-grid">
+    <a href="/table/1" class="nav-card customer">
+      <div class="nav-emoji">🍲</div>
+      <div class="nav-title">顾客点餐</div>
+      <div class="nav-desc">扫描桌号，自助点餐</div>
+    </a>
+    <a href="/boss.html" class="nav-card boss">
+      <div class="nav-emoji">📊</div>
+      <div class="nav-title">老板看板</div>
+      <div class="nav-desc">实时订单监控 · 结账管理</div>
+    </a>
+    <a href="/admin.html" class="nav-card admin">
+      <div class="nav-emoji">⚙️</div>
+      <div class="nav-title">管理后台</div>
+      <div class="nav-desc">菜品管理 · 营业额统计</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>

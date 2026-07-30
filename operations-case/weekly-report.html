@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地摊火锅 - 周报生成器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #333; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+  h1 { text-align: center; margin: 20px 0; color: #c41d1d; }
+  .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 20px; border-radius: 8px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; background: #e0e0e0; cursor: pointer; font-size: 14px; font-weight: 500; border: none; transition: background .2s; }
+  .tab.active { background: #c41d1d; color: #fff; }
+
+  /* Form */
+  .form-section { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .form-section h3 { font-size: 15px; margin-bottom: 14px; color: #c41d1d; border-bottom: 2px solid #c41d1d; padding-bottom: 6px; display: inline-block; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 13px; color: #666; margin-bottom: 4px; }
+  .form-group input, .form-group select { padding: 8px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+  .form-group input:focus { border-color: #c41d1d; outline: none; }
+
+  /* Dish entries */
+  .dish-row { display: grid; grid-template-columns: 1fr 80px 80px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .dish-row span { font-size: 14px; }
+  .dish-row input { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; text-align: center; }
+
+  .btn { background: #c41d1d; color: #fff; border: none; padding: 12px 24px; border-radius: 6px; font-size: 15px; cursor: pointer; width: 100%; margin-top: 10px; }
+  .btn:hover { background: #a01818; }
+  .btn-secondary { background: #666; }
+  .btn-secondary:hover { background: #555; }
+
+  /* Report */
+  #report { display: none; }
+  .report-page { background: #fff; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+
+  .report-header { text-align: center; margin-bottom: 24px; }
+  .report-header h2 { font-size: 22px; color: #c41d1d; }
+  .report-header p { color: #999; font-size: 13px; margin-top: 4px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi-card { background: #fdf2f2; border-radius: 8px; padding: 14px; text-align: center; }
+  .kpi-card .kpi-value { font-size: 22px; font-weight: 700; color: #c41d1d; }
+  .kpi-card .kpi-label { font-size: 12px; color: #999; margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+  th { background: #fdf2f2; padding: 8px 10px; text-align: left; font-weight: 600; color: #c41d1d; }
+  td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; }
+  tr:hover td { background: #fafafa; }
+
+  .section-title { font-size: 16px; font-weight: 600; margin: 24px 0 12px; color: #333; }
+
+  .highlight { color: #c41d1d; font-weight: 600; }
+  .green { color: #2e7d32; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+  .tag-up { background: #e8f5e9; color: #2e7d32; }
+  .tag-down { background: #fce4ec; color: #c62828; }
+
+  .insight-box { background: #fff9e6; border-left: 3px solid #f5a623; padding: 12px 16px; margin: 16px 0; border-radius: 0 6px 6px 0; font-size: 13px; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+
+  @media print {
+    body { background: #fff; }
+    .container { max-width: 100%; padding: 0; }
+    #input { display: none; }
+    .btn-row { display: none; }
+    .report-page { box-shadow: none; border-radius: 0; page-break-inside: avoid; }
+    .kpi-card { break-inside: avoid; }
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .dish-row { grid-template-columns: 1fr 60px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>地摊火锅 · 周报生成器</h1>
+  <p class="subtitle">填入本周数据 → 自动生成经营报告 → 截图/打印</p>
+
+  <div id="input">
+    <!-- Basic Info -->
+    <div class="form-section">
+      <h3>基本信息</h3>
+      <div class="form-grid col3">
+        <div class="form-group">
+          <label>报告周期（起）</label>
+          <input type="date" id="weekStart">
+        </div>
+        <div class="form-group">
+          <label>报告周期（止）</label>
+          <input type="date" id="weekEnd">
+        </div>
+        <div class="form-group">
+          <label>营业天数</label>
+          <input type="number" id="bizDays" value="7" min="1" max="7">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:10px">
+        <div class="form-group">
+          <label>晴天天数</label>
+          <input type="number" id="sunnyDays" value="5" min="0" max="7">
+        </div>
+        <div class="form-group">
+          <label>雨天天数</label>
+          <input type="number" id="rainyDays" value="2" min="0" max="7">
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue & Cost -->
+    <div class="form-section">
+      <h3>经营数据</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>本周总营业额 (元)</label><input type="number" id="totalRevenue" value="0"></div>
+        <div class="form-group"><label>上周总营业额 (元)</label><input type="number" id="lastWeekRevenue" value="0"></div>
+        <div class="form-group"><label>食材成本 (元)</label><input type="number" id="foodCost" value="0"></div>
+        <div class="form-group"><label>人工成本 (元)</label><input type="number" id="laborCost" value="0"></div>
+        <div class="form-group"><label>平台费用 (元)</label><input type="number" id="platformFee" value="0"></div>
+        <div class="form-group"><label>总客流量 (桌)</label><input type="number" id="totalCustomers" value="0"></div>
+      </div>
+    </div>
+
+    <!-- Dish Sales TOP -->
+    <div class="form-section">
+      <h3>菜品销量 TOP10（填份数）</h3>
+      <div id="dishInputs"></div>
+    </div>
+
+    <button class="btn" onclick="generateReport()">生成周报</button>
+  </div>
+
+  <div id="report">
+    <div class="report-page" id="reportContent"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="window.print()">打印报告</button>
+      <button class="btn btn-secondary" onclick="backToInput()">返回修改</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Default dishes from the menu
+const defaultDishes = [
+  { name: '牛肉卷', price: 32, cost: 14 },
+  { name: '羊肉卷', price: 35, cost: 16 },
+  { name: '毛肚', price: 28, cost: 12 },
+  { name: '五花肉', price: 22, cost: 9 },
+  { name: '鸭肠', price: 18, cost: 7 },
+  { name: '虾滑', price: 26, cost: 11 },
+  { name: '鸳鸯锅底', price: 30, cost: 9 },
+  { name: '麻辣锅底', price: 28, cost: 8 },
+  { name: '午餐肉', price: 15, cost: 6 },
+  { name: '肥肠', price: 24, cost: 10 },
+  { name: '土豆片', price: 8, cost: 2 },
+  { name: '金针菇', price: 8, cost: 2 },
+  { name: '啤酒', price: 8, cost: 3 },
+  { name: '酸梅汤', price: 10, cost: 2 },
+  { name: '蘸料', price: 5, cost: 1 },
+];
+
+function buildDishInputs() {
+  const container = document.getElementById('dishInputs');
+  container.innerHTML = defaultDishes.map((d, i) => `
+    <div class="dish-row">
+      <span>${d.name}（¥${d.price}/份，成本¥${d.cost}）</span>
+      <input type="number" id="dishQty_${i}" value="0" min="0" placeholder="份数">
+      <input type="hidden" id="dishName_${i}" value="${d.name}">
+      <input type="hidden" id="dishPrice_${i}" value="${d.price}">
+      <input type="hidden" id="dishCost_${i}" value="${d.cost}">
+    </div>
+  `).join('');
+}
+
+function backToInput() {
+  document.getElementById('input').style.display = 'block';
+  document.getElementById('report').style.display = 'none';
+}
+
+function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function pct(a, b) { return b === 0 ? '0%' : (a / b * 100).toFixed(1) + '%'; }
+
+function change(v1, v2) {
+  if (v2 === 0) return v1 > 0 ? '新增' : '-';
+  return ((v1 - v2) / v2 * 100).toFixed(1) + '%';
+}
+
+function changeClass(v1, v2) {
+  if (v1 > v2) return 'tag-up';
+  if (v1 < v2) return 'tag-down';
+  return '';
+}
+
+function generateReport() {
+  const start = document.getElementById('weekStart').value || '----';
+  const end = document.getElementById('weekEnd').value || '----';
+  const days = getVal('bizDays');
+  const rev = getVal('totalRevenue');
+  const lastRev = getVal('lastWeekRevenue');
+  const food = getVal('foodCost');
+  const labor = getVal('laborCost');
+  const platform = getVal('platformFee');
+  const customers = getVal('totalCustomers');
+  const totalCost = food + labor + platform;
+  const grossProfit = rev - food;
+  const netProfit = rev - totalCost;
+
+  // Dish data
+  let dishes = [];
+  for (let i = 0; i < defaultDishes.length; i++) {
+    const qty = parseInt(document.getElementById('dishQty_' + i).value) || 0;
+    if (qty > 0) {
+      const price = parseInt(document.getElementById('dishPrice_' + i).value);
+      const cost = parseInt(document.getElementById('dishCost_' + i).value);
+      const name = document.getElementById('dishName_' + i).value;
+      dishes.push({ name, qty, price, cost, unitProfit: price - cost, totalProfit: (price - cost) * qty, totalRevenue: price * qty });
+    }
+  }
+  dishes.sort((a, b) => b.totalProfit - a.totalProfit);
+  const top5 = dishes.slice(0, 5);
+  const bottom5 = dishes.filter(d => d.qty > 0).slice(-5).reverse();
+  const top5ProfitShare = dishes.length > 0 ? pct(top5.reduce((s, d) => s + d.totalProfit, 0), dishes.reduce((s, d) => s + d.totalProfit, 0)) : '0%';
+
+  const avgRevenue = days > 0 ? (rev / days).toFixed(0) : '0';
+  const avgCustomers = days > 0 ? (customers / days).toFixed(0) : '0';
+  const avgTicket = customers > 0 ? (rev / customers).toFixed(0) : '0';
+  const grossMargin = rev > 0 ? pct(grossProfit, rev) : '0%';
+
+  const html = `
+    <div class="report-header">
+      <h2>地摊火锅 · 经营周报</h2>
+      <p>报告周期：${start} - ${end} ｜ 营业 ${days} 天 ｜ 晴天 ${getVal('sunnyDays')} 天 / 雨天 ${getVal('rainyDays')} 天</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-value">¥${rev.toLocaleString()}</div><div class="kpi-label">本周营业额 <span class="tag ${changeClass(rev, lastRev)}">${change(rev, lastRev)}</span></div></div>
+      <div class="kpi-card"><div class="kpi-value">¥${netProfit.toLocaleString()}</div><div class="kpi-label">净利润</div></div>
+      <div class="kpi-card"><div class="kpi-value">${grossMargin}</div><div class="kpi-label">毛利率</div></div>
+      <div class="kpi-card"><div class="kpi-value">¥${avgTicket}</div><div class="kpi-label">客单价（${customers}桌）</div></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-value">¥${Number(avgRevenue).toLocaleString()}</div><div class="kpi-label">日均营业额</div></div>
+      <div class="kpi-card"><div class="kpi-value">${avgCustomers}</div><div class="kpi-label">日均客流量（桌）</div></div>
+      <div class="kpi-card"><div class="kpi-value">${pct(food, rev)}</div><div class="kpi-label">食材成本率</div></div>
+      <div class="kpi-card"><div class="kpi-value">${pct(labor, rev)}</div><div class="kpi-label">人工成本率</div></div>
+    </div>
+
+    <div class="section-title">爆品榜 TOP5 <span style="font-weight:400;font-size:12px;color:#999">（按利润贡献排序）</span></div>
+    <table>
+      <tr><th>排名</th><th>菜品</th><th>销量</th><th>单价</th><th>单份利润</th><th>总利润</th><th>占总利润</th></tr>
+      ${top5.map((d, i) => `<tr>
+        <td>${i + 1}</td><td><b>${d.name}</b></td><td>${d.qty}份</td><td>¥${d.price}</td><td>¥${d.unitProfit}</td><td class="highlight">¥${d.totalProfit.toLocaleString()}</td><td>${pct(d.totalProfit, dishes.reduce((s, x) => s + x.totalProfit, 0))}</td>
+      </tr>`).join('')}
+    </table>
+    <div style="font-size:13px;color:#666;margin-top:-12px">这5个菜贡献了 <b class="highlight">${top5ProfitShare}</b> 的利润</div>
+
+    <div class="section-title">滞销品 BOTTOM5</div>
+    <table>
+      <tr><th>菜品</th><th>销量</th><th>总利润</th><th>建议</th></tr>
+      ${bottom5.map(d => `<tr>
+        <td>${d.name}</td><td>${d.qty}份</td><td>¥${d.totalProfit}</td><td>${d.qty <= 5 ? '考虑下架或减少备货' : '观察中'}</td>
+      </tr>`).join('')}
+    </table>
+
+    <div class="section-title">成本结构</div>
+    <table>
+      <tr><th>成本项</th><th>金额</th><th>占营业额</th><th>行业参考</th></tr>
+      <tr><td>食材成本</td><td>¥${food.toLocaleString()}</td><td>${pct(food, rev)}</td><td>35-40%</td></tr>
+      <tr><td>人工成本</td><td>¥${labor.toLocaleString()}</td><td>${pct(labor, rev)}</td><td>15-20%</td></tr>
+      <tr><td>平台费用</td><td>¥${platform.toLocaleString()}</td><td>${pct(platform, rev)}</td><td>15-20%</td></tr>
+      <tr style="font-weight:600"><td>总成本</td><td>¥${totalCost.toLocaleString()}</td><td>${pct(totalCost, rev)}</td><td>-</td></tr>
+    </table>
+
+    <div class="insight-box">
+      <b>自动洞察：</b>
+      毛利率 <b>${grossMargin}</b>，${parseFloat(grossMargin) >= 60 ? '盈利能力健康' : parseFloat(grossMargin) >= 50 ? '处于行业正常水平' : '偏低，建议检查成本和定价'}。
+      食材成本率 <b>${pct(food, rev)}</b>，${parseFloat(pct(food, rev)) <= 40 ? '在健康范围内' : '偏高，建议对比采购价格或减少浪费'}。
+      滞销品中${bottom5.filter(d => d.qty <= 3).length}个菜品一周销量≤3份，建议关注。
+    </div>
+
+    <div class="section-title">下周建议</div>
+    <ul style="font-size:13px;line-height:2;padding-left:20px">
+      <li><b>备货</b>：${top5[0]?.name || 'N/A'}、${top5[1]?.name || 'N/A'} 多备 10-15%</li>
+      <li><b>减量</b>：${bottom5[0]?.name || 'N/A'} 减少备货或尝试调整口味</li>
+      <li><b>时段策略</b>：确认晚市和夜宵的客流占比，针对性备货</li>
+      <li><b>数据质量</b>：确保每天收档后 5 分钟内完成录入</li>
+    </ul>
+  `;
+
+  document.getElementById('reportContent').innerHTML = html;
+  document.getElementById('input').style.display = 'none';
+  document.getElementById('report').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+// Init
+buildDishInputs();
+document.getElementById('weekStart').valueAsDate = new Date(Date.now() - 7 * 86400000);
+document.getElementById('weekEnd').valueAsDate = new Date();
+</script>
+</body>
+</html>

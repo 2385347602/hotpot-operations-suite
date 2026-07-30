@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>火锅点餐</title>
+<link rel="stylesheet" href="/css/customer.css">
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="table-badge">桌</div>
+    <div class="table-info">
+      <span class="table-num" id="tableNum">--</span>
+      <span class="table-status" id="tableStatus"></span>
+    </div>
+    <div class="total-box">
+      <span class="total-label">消费</span>
+      <span class="total-amount" id="totalAmount">¥0</span>
+    </div>
+  </div>
+
+  <div class="section" id="brothSection">
+    <div class="section-title">选锅底 <span class="required">*必选</span></div>
+    <div class="broth-grid">
+      <div class="broth-card" data-broth="spicy" onclick="selectBroth('spicy')">
+        <div class="broth-icon">🌶️</div>
+        <div class="broth-name">重庆牛油锅底</div>
+        <div class="broth-price">¥28</div>
+      </div>
+      <div class="broth-card selected" data-broth="both" onclick="selectBroth('both')">
+        <div class="broth-icon">☯️</div>
+        <div class="broth-name">鸳鸯锅</div>
+        <div class="broth-price">¥38<small>（加收¥10）</small></div>
+      </div>
+    </div>
+
+    <div class="spicy-row">
+      <span class="spicy-label">辣度</span>
+      <div class="spicy-options">
+        <button class="spicy-btn" data-level="微辣" onclick="selectSpicy('微辣')">微辣</button>
+        <button class="spicy-btn selected" data-level="麻辣" onclick="selectSpicy('麻辣')">麻辣</button>
+        <button class="spicy-btn" data-level="重辣" onclick="selectSpicy('重辣')">重辣</button>
+      </div>
+    </div>
+
+    <div class="second-broth-row" id="secondBrothRow">
+      <span class="spicy-label">配汤</span>
+      <div class="spicy-options" id="secondBrothOptions">
+        <button class="spicy-btn" data-second="番茄" onclick="selectSecondBroth('番茄')">番茄锅</button>
+        <button class="spicy-btn selected" data-second="菌汤" onclick="selectSecondBroth('菌汤')">菌汤锅</button>
+        <button class="spicy-btn" data-second="酸汤" onclick="selectSecondBroth('酸汤')">贵州酸汤锅</button>
+      </div>
+    </div>
+
+    <div class="addon-row">
+      <span class="addon-label">就餐人数</span>
+      <div class="addon-control">
+        <button class="addon-btn" onclick="changeDiners(-1)">−</button>
+        <span class="addon-count" id="dinerCount">2</span>
+        <button class="addon-btn" onclick="changeDiners(1)">+</button>
+      </div>
+      <span class="addon-price">川渝小料 ¥5/位 = <b id="sauceSubtotal">¥10</b></span>
+    </div>
+
+    <div class="addon-row">
+      <span class="addon-label">香油</span>
+      <div class="addon-control">
+        <button class="addon-btn" onclick="changeOil(-1)">−</button>
+        <span class="addon-count" id="oilCount">0</span>
+        <button class="addon-btn" onclick="changeOil(1)">+</button>
+      </div>
+      <span class="addon-price">¥2/罐</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tier="red" onclick="switchTab('red')">🔴 红盘 15元</button>
+    <button class="tab" data-tier="yellow" onclick="switchTab('yellow')">🟡 黄盘 10元</button>
+    <button class="tab" data-tier="white" onclick="switchTab('white')">⚪ 白盘 5元</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="cart-summary" id="cartSummary" onclick="showCartDetail()">
+      <div class="cart-icon">🛒</div>
+      <div class="cart-info">
+        <span class="cart-count" id="cartCount">0 份</span>
+        <span class="cart-price" id="cartPrice">¥0</span>
+      </div>
+    </div>
+    <button class="btn-submit" id="btnSubmit" onclick="submitOrder()">确认下单</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cartModal" onclick="closeCartModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span>已选菜品</span>
+      <button class="modal-close" onclick="hideCartDetail()">✕</button>
+    </div>
+    <div class="modal-body" id="cartDetailList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="successModal">
+  <div class="modal-card">
+    <div class="success-icon">✅</div>
+    <div class="success-text" id="successTitle">下单成功！</div>
+    <div class="success-sub" id="successMsg"></div>
+    <button class="btn-ok" onclick="closeSuccess()">知道了</button>
+  </div>
+</div>
+
+<script src="/js/customer.js"></script>
+</body>
+</html>

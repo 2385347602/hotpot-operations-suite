@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 - 火锅点餐</title>
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<!-- 登录遮罩 -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-title">⚙️ 管理后台</div>
+    <input type="password" id="passwordInput" class="login-input" placeholder="请输入管理密码" autofocus>
+    <button class="login-btn" onclick="adminLogin()">进入</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="mainUI" style="display:none;">
+  <div class="topbar">
+    <span class="topbar-title">⚙️ 管理后台</span>
+    <button class="btn-logout" onclick="logout()">退出</button>
+  </div>
+
+  <!-- 营业额统计 -->
+  <div class="section">
+    <div class="section-title">📊 营业额统计</div>
+    <div class="revenue-cards">
+      <div class="revenue-card today">
+        <div class="rev-label">今日营业额</div>
+        <div class="rev-amount" id="todayRevenue">¥0</div>
+        <div class="rev-sub" id="todayOrders">0 单</div>
+      </div>
+      <div class="revenue-card history" id="historyRevenue"></div>
+    </div>
+  </div>
+
+  <!-- 收款码配置 -->
+  <div class="section">
+    <div class="section-title">💳 收款码配置</div>
+    <div class="qr-config">
+      <div class="qr-config-item">
+        <label class="field-label">微信收款码 URL</label>
+        <input type="text" id="wechatQrUrl" class="field-input" placeholder="https://example.com/wechat-qr.png">
+      </div>
+      <div class="qr-config-item">
+        <label class="field-label">支付宝收款码 URL</label>
+        <input type="text" id="alipayQrUrl" class="field-input" placeholder="https://example.com/alipay-qr.png">
+      </div>
+      <button class="btn-save-qr" onclick="saveQrConfig()">保存收款码配置</button>
+    </div>
+  </div>
+
+  <!-- 菜品管理 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">📋 菜品管理</span>
+      <button class="btn-add" onclick="showAddModal()">+ 新增菜品</button>
+    </div>
+    <div id="menuGroups"></div>
+  </div>
+</div>
+
+<!-- 新增/编辑菜品弹窗 -->
+<div class="modal-overlay" id="dishModal" onclick="closeDishModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span id="dishModalTitle">新增菜品</span>
+      <button class="modal-close" onclick="closeDishModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">菜品名称</label>
+      <input type="text" id="dishName" class="field-input" placeholder="如：毛肚">
+
+      <label class="field-label">价格档位</label>
+      <select id="dishTier" class="field-select">
+        <option value="red">红盘 15元</option>
+        <option value="yellow">黄盘 10元</option>
+        <option value="white">白盘 5元</option>
+      </select>
+
+      <label class="field-label">价格（元）</label>
+      <input type="number" id="dishPrice" class="field-input" placeholder="15" min="1">
+
+      <label class="field-label">图片 URL（可选）</label>
+      <input type="text" id="dishImage" class="field-input" placeholder="https://example.com/dish.jpg">
+
+      <button class="btn-save" onclick="saveDish()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>
